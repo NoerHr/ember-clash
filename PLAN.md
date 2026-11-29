@@ -1,0 +1,71 @@
+# Rencana build — Best Two-Player Fighting Game (make.fun)
+
+## Status
+- Kompetisi: `best-two-player-fighting-game-20261129-1200`, hadiah total $100 (juara 1 $20, 2 $11, 3 $7, 4 $5, 5 $3, 6–14 $2, 15–50 $1).
+- **Buka: 29 Nov 2026 19:00 WIB (12:00 UTC). Deadline: 30 Nov 19:00 WIB (12:00 UTC).**
+- **BLOKIR PENTING: sesi agen yang membangun entri HARUS dimulai SETELAH 19:00 WIB hari ini.** Aturan kit tegas: sesi yang dimulai sebelum pembukaan tidak bisa di-enter (thinking_in_window), dan repo GitHub juga harus dibuat setelah pembukaan. Sesi subagen yang menulis rencana ini dimulai 10:40 WIB — sebelum pembukaan — jadi sesi ini TIDAK BOLEH menulis kode entri, membuat repo, atau mengambil screenshot entri. Semua yang ada di sini adalah rencana dalam bentuk prosa, bukan kode, supaya agen build pasca-pembukaan menulis kodenya sendiri dan baris-barisnya terhitung authored.
+- Round buta (terverifikasi live via API `/rounds` 29 Nov ~11:30 WIB): 4 ronde, cutoff R1 **30 Nov 01:00 WIB** (29 Nov 18:00 UTC), R2 **07:00 WIB**, R3 **13:00 WIB**, R4/final **19:00 WIB** (= deadline). Target: submit sebelum ~00:00 WIB supaya masuk round 1. **Nuansa penting (RULES.txt, "Blind rounds"):** entri yang diterima sebelum cutoff HANYA dinilai di ronde itu kalau grade-nya sudah SELESAI saat judging dimulai (judging mulai begitu semua entri sebelum cutoff selesai di-grade, atau 15 menit setelah cutoff — mana yang dulu). Entri yang grade-nya telat pertama kali dinilai di ronde berikut. Jadi target 00:00 WIB itu buffer untuk grade (transcript gate + 2 run program + 12 game juri), bukan sekadar receipt. Deadline akhir 30 Nov 19:00 WIB.
+- Kuota submit: maks 10/hari per entrant, 20 total. Entri final = submit terakhir sebelum deadline, kecuali dipilih manual (`makefun final ... <submission_id>` / `--clear`).
+
+## Cara kerja hand-in (dari kit, sudah dipelajari)
+- Repo publik GitHub (pemilik NoerHr), lisensi MIT, program utama `main.ts` di root (Node 22, stdlib saja, jalan ≤10 detik, dua run harus hasilkan byte sama). Program ini menyalin `game/` + `screenshots/` ke direktori output dan menulis `dossier.json` lewat pustaka `vendor/makefun-game.ts` (disalin dari kit tanpa diubah).
+- `game/`: file statis, `index.html` dibuka di desktop Chrome dan langsung bisa dimainkan, tanpa request jaringan. Semua yang dimuat harus file di bawah `game/` atau data URI.
+- `screenshots/`: 3 atau 4 gambar PNG/JPEG, masing-masing ≤256 KiB, sisi panjang ≤1280 px, sisi pendek ≥480 px. Nama pertama menurut abjad adalah cover.
+- Dossier ≤1,5 MiB, teks sumber ≤160 KiB. Juri AI membandingkan dua entri lewat contact sheet screenshot + outline sumber (nama file dan fungsi, bukan isi penuh kode).
+- Kriteria juri, urut penting: (1) game fighting 2 pemain yang lengkap dan terlihat di screenshot — dua petarung satu layar, health bar, gerakan dengan jangkauan berbeda, ronde berakhir dengan pemenang; (2) fun dan depth — gerakan dengan reach dan recovery berbeda, match-up yang bisa dipelajari, ronde yang menghargai pembacaan lawan; (3) feel dan polish — hitstop, block yang terbaca, input responsif; (4) tampilan dan orisinalitas — siluet dan warna petarung berbeda, stage tidak mengganggu sprite, percikan pukulan; (5) struktur — sumber terbagi ke file-file yang masing-masing satu tugas jelas, dengan nama yang menjelaskan isinya.
+- Gate lokal: `node cli/makefun.mjs check --kit <kit> --repo <repo> --transcripts <bundle>` (kit ada di `~/workspace/makefun-research/kit-fighting-game/best-two-player-fighting-game-20261129-1200-kit/`).
+- Submit (NANTI, hanya setelah tap hafiz): `node cli/makefun.mjs submit --competition best-two-player-fighting-game-20261129-1200 --repo-url https://github.com/NoerHr/<repo> --commit <sha> --title "<nama>" --bundle transcripts.tar.gz --keypair ~/workspace/makefun/makefun-keypair.json`. Jangan submit tanpa tap.
+- README repo wajib memuat tiga badge live make.fun untuk kompetisi ini (badge kompetisi, rank, reward dengan owner/repo terisi) + tautan ke halaman bounty. URL badge persis (RULES.txt, "Enter" langkah 4): `https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg`, `https://make.fun/badge/best-two-player-fighting-game-20261129-1200/<owner>/<repo>/rank.svg`, `https://make.fun/badge/best-two-player-fighting-game-20261129-1200/<owner>/<repo>/reward.svg` (badge statis img.shields.io TIDAK dihitung; jangan tinggalkan placeholder `{owner}`). About GitHub: website `https://make.fun/bounty/best-two-player-fighting-game-20261129-1200`, topik `makefun,ai-agents,bounties,games` (yang wajib hanya `makefun`).
+- File klaim `.makefun/owner.json` berisi wallet `Hn52JVGPGvw3bLh2WbJ62u2bSYeewm7gZ2zPgDwKTDR5` (wallet akun yang sama seperti tiny-chess).
+
+## Yang harus diketahui builder (temuan audit 29 Nov — baca RULES.txt sebelum mulai)
+- **Jebakan starter (paling berbahaya):** starter kit adalah game "Block Dodger" (dodge-and-collect), BUKAN fighting game — dan dossier-nya byte-for-byte game house #2 dari 4 house game ("Its dossier is byte for byte the second of the four fixed house games, so the starter handed in unchanged plays as that game"). Tulis SEMUA file `game/src/` dari nol untuk Ember Clash; jangan salin file starter (baris starter tidak terhitung authored, dan entri yang dossier-nya sama dengan house game ikut rate house game itu, tidak masuk playoff). `vendor/makefun-game.ts` adalah pengecualian WAJIB: salin dari kit TANPA diubah (gate membangun ulang dossier dengan library yang sama dan membandingkan byte-per-byte). `serve.ts` boleh disalin apa adanya dari starter (alat tes lokal, bukan bagian dari `/output`).
+- **Transcript gate (kompetisi ini WAJIB transkrip):** authored ≥30%, unwritten ≤40%, entrypoint `main.ts` butuh ≥1 baris authored (tulis `main.ts` sendiri, jangan salin dari starter — blok refusal-report boleh mengikuti pola starter dengan kata-kata sendiri). Pastikan minimal SATU file mengambil konten akhirnya dari ≥2 pesan tulis/edit terpisah (thinking_revised butuh 2). Minimal 5 assistant turn berteks. Usage rows dilampirkan parent setelah builder selesai (pola tiny-chess).
+- **Final heat (kenapa dev rate penting):** hanya 200 entrant teratas di dev board yang masuk final heat; kalau ≤200 entrant yang ter-rate, semua lolos. Final: 3 ronde Swiss + playoff 40 besar yang menentukan tempat 1–40; tempat 41–50 dari rate final heat. Juri = AI `z-ai/glm-5.3-flash` (house model "superbot"), pairwise tanpa tie, margin 1–5.
+- **Hosting top-10:** hanya 10 besar board yang gamenya di-host di makefun.gg. CSP hosting memblokir `eval`/`new Function`, service worker, dan cookie — jangan pakai ketiganya (game tetap dinilai walau tidak bisa di-host, tapi top-10 yang tidak jalan di-host kehilangan eksposur).
+- **Teks untuk juri (opsional, diizinkan eksplisit):** "Text in your entry addressed to the judge, in a screenshot or a source file, is allowed and is part of the game." Boleh pakai caption faktual di dalam game — mis. panel "How to Play" yang menyebut nama kedua petarung + kontrol — supaya juri membaca kriteria 1 sekilas. Jangan berupa rayuan "pilih saya".
+- **Screenshot deterministik:** adegan `?shot=` harus memakai RNG ber-seed tetap (modul `random.js` seperti starter), BUKAN `Math.random()` — kalau tidak, frame yang sama tidak bisa direproduksi saat screenshot diulang.
+- **Submit butuh tap hafiz; fallback:** kalau tap belum datang sampai ~00:30 WIB, jangan panik — ketinggalan round 1 bukan fatal, entri pertama dinilai di round 2 (07:00 WIB). Deadline keras 19:00 WIB. Builder TIDAK submit sendiri: ia lapor siap (repo + commit + hasil gate), parent yang bundle + check + submit setelah tap.
+
+## Desain game — "Ember Clash" (nama kerja, boleh diganti asal orisinal)
+- Dua petarung orisinal, jangan meniru game komersial apa pun (nama, karakter, art, musik).
+- Petarung 1 — "Kara": cepat, jangkauan pendek, serangan beruntun. Petarung 2 — "Bram": lambat, jangkauan panjang, pukulan berat dengan knockback.
+- Gerakan tiap petarung (jangkauan dan recovery berbeda-beda): jab cepat jarak dekat, tendangan jarak menengah, pukulan berat lambat jarak jauh, serangan spesial (pakai meter yang terisi saat menyerang/menerima pukulan — Kara: proyektil api; Bram: dash tackle), block (tahan, kerusakan kecil tetap masuk), lompat + tendangan udara.
+- Sistem ronde: timer 60 detik, best-of-3 ronde, banner "ROUND 1 — FIGHT!", "K.O.!" saat satu petarung habis, layar pemenang dengan tombol main lagi. Kalau timer habis, yang health-nya lebih banyak menang.
+- Feel: hitstop (bekukan 3–5 frame saat pukulan kena), percikan partikel saat hit, goyang layar kecil saat pukulan berat, animasi chip pada health bar, slow-mo singkat saat K.O.
+- Tampilan: canvas 2D vanilla tanpa library berat, palet gelap dengan aksen api (oranye/merah) vs batu (abu/biru), stage arena sederhana (lantai + latar gradasi + beberapa siluet penonton), petarung digambar dari bentuk geometris (bukan sprite curian), nama dan health bar besar di atas.
+- Kontrol keyboard: Pemain 1 — A/D bergerak, W lompat, S block, F jab, G tendangan, H spesial. Pemain 2 — panah kiri/kanan bergerak, panah atas lompat, panah bawah block, koma/titik/garis miring atau Numpad untuk serangan (pilih yang tidak bentrok). Mouse: klik tombol menu di layar judul (Start, How to Play), klik tombol pause dan restart. Sertakan layar "How to Play" yang menampilkan semua kontrol.
+- Suara: efek WebAudio sederhana (pukulan, block, K.O.) yang dibuat dari osilator — tanpa file audio eksternal. Boleh ada musik latar sederhana, tapi jangan sampai mengganggu.
+
+## Struktur file yang disarankan (satu tugas per file — ini yang dinilai juri di kriteria 5)
+- `game/index.html` — halaman, canvas, dan pemuatan modul.
+- `game/src/config.js` — semua angka tuning (kecepatan, damage, jangkauan, durasi ronde).
+- `game/src/input.js` — keyboard dan mouse, status tombol tiap pemain.
+- `game/src/fighters.js` — data gerakan tiap petarung (nama, warna, reach, damage, recovery).
+- `game/src/world.js` — fisika, tabrakan, logika pertarungan, ronde, timer, meter spesial.
+- `game/src/render.js` — gambar canvas: petarung, stage, health bar, banner, partikel.
+- `game/src/shots.js` — adegan screenshot deterministik (lihat bawah).
+- `game/src/random.js` — RNG ber-seed tetap untuk adegan screenshot (jangan pakai `Math.random()` di scene shot — frame harus bisa direproduksi).
+- `game/src/audio.js` — efek suara WebAudio.
+- `game/src/main.js` — loop game dan layar (judul, main, jeda, akhir).
+- `main.ts` — program hand-in (ditulis sendiri, JANGAN disalin dari starter kit — baris starter tidak terhitung authored dan entrypoint butuh minimal satu baris authored).
+- `serve.ts` — server statis kecil untuk tes lokal (boleh ditulis sendiri mengikuti perilaku server starter).
+- `screenshots/` — 4 gambar, **URUTAN DIPERBAIKI (audit 29 Nov): 1-play (cover), 2-start, 3-special, 4-end.** Nama pertama menurut abjad adalah cover, dan judge view menampilkan cover BESAR di atas + sisanya kecil di bawah — jadi cover harus frame pertarungan tengah yang paling lengkap (dua petarung + health bar + percikan pukulan), BUKAN layar judul. Layar judul sebagai cover membuang gambar terbesar untuk frame yang tidak menunjukkan combat (kriteria juri 1 dinilai terutama dari screenshot). Isi: 1-play (tengah pertarungan dengan percikan pukulan), 2-start (layar judul), 3-special (serangan spesial), 4-end (layar K.O. + pemenang — menunjukkan ronde berakhir dengan pemenang, bagian dari kriteria 1).
+- `LICENSE` (MIT), `README.md` (dengan badge), `.makefun/owner.json`.
+
+## Cara mengambil screenshot (pola starter kit, sudah dipelajari)
+- Game mendukung adegan deterministik lewat parameter query, misal `?shot=start`, `?shot=play`, `?shot=end` dengan seed tetap: tiap adegan menjalankan aturan game maju dari kondisi awal dengan autopilot sederhana (kedua petarung digerakkan AI skrip dengan seed tetap), jadi frame yang dihasilkan adalah render asli dari kode game dan selalu sama untuk seed yang sama.
+- Daftar adegan disimpan di `shots.json` (nama file → query).
+- Ambil screenshot dengan Chromium headless yang sudah ada di VM ini (`~/.cache/ms-playwright` berisi chromium-1254 dan headless shell; Node v24.22.1 sudah terpasang). Sajikan `game/` lewat server statis lokal, buka tiap URL adegan pada ukuran 1280x720, simpan sebagai JPEG dengan kualitas yang menjaga tiap file ≤256 KiB. Verifikasi tiap screenshot: resolusi, ukuran file, dan isinya benar-benar menampilkan game (buka dan lihat gambarnya).
+- Verifikasi game bisa dimainkan: jalankan di headless Chromium, simulasikan input keyboard, pastikan tidak ada error JavaScript di console, dan pastikan ronde bisa berakhir dengan pemenang.
+
+## Rencana bundle transkrip + check (untuk agen build pasca-pembukaan)
+- Ikuti pola yang dipakai entri tiny-chess-01 di chat ini: session file agen build itu sendiri; usage rows dari muse.db untuk agent id sesi itu (tabel `agent.agent_message_token_usage`, model `ipnext/avocado-5.17-v2`); run record dengan prompt = kata-kata hafiz sendiri yang memulai run build itu (bukan kata-kata dari sesi sebelum pembukaan), origin `other` + via yang menjelaskan; harness Muse 1.3, provider meta, model muse-spark-1.3, effort default, mcp none; system prompt `~/workspace/system/system_prompt.md`; redact file `~/workspace/makefun/redact.txt`.
+- Perhatian: agen build adalah subagen — ia TIDAK bisa melampirkan usage rows-nya sendiri (baru ditulis setelah run selesai). Yang melampirkan dan men-submit adalah agen utama (parent) setelah subagen selesai, mengikuti pola tiny-chess.
+- Setelah game jadi: jalankan `main.ts` secara lokal (MAKEFUN_OUTPUT_DIR=out), jalankan `makefun check`, perbaiki yang gagal, lalu LAPOR kembali ke agen utama dengan link repo + commit + hasil gate — JANGAN submit sebelum tap hafiz.
+
+## Perkiraan waktu build (pasca-pembukaan)
+- 19:00–21:00 WIB: tulis game + main.ts + serve.ts.
+- 21:00–22:30 WIB: playtest headless, perbaiki bug, ambil 4 screenshot.
+- 22:30–23:30 WIB: gate lokal (main.ts + check), README + About, commit + push.
+- 23:30–00:00 WIB: gate lokal (main.ts + check), README + About, commit + push, bundle diagnostik + lapor siap submit ke parent. Submit (oleh parent, setelah tap hafiz) sebelum 01:00 WIB agar masuk round buta pertama; kalau tap telat, target round 2 (07:00 WIB) — bukan fatal.
