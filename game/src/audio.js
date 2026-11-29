@@ -8,6 +8,14 @@ export class SoundBank {
     this.musicOn = true;
     this.musicTimer = null;
     this.step = 0;
+    // Noise comes from a tiny LCG, not Math.random(), so the whole game
+    // — shot scenes included — never touches Math.random().
+    this.noiseSeed = (Date.now() % 2147483647) | 1;
+  }
+
+  nextNoise() {
+    this.noiseSeed = (this.noiseSeed * 1103515245 + 12345) % 2147483648;
+    return (this.noiseSeed / 1073741824) - 1;
   }
 
   ensure() {
@@ -46,7 +54,7 @@ export class SoundBank {
     const len = Math.floor(this.ctx.sampleRate * dur);
     const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    for (let i = 0; i < len; i++) data[i] = this.nextNoise() * (1 - i / len);
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     const filter = this.ctx.createBiquadFilter();
